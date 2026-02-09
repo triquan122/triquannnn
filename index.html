@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>English Quest - Millionaire Edition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1a2e 50%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Header Styles */
+        .header {
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-bottom: 2px solid rgba(0, 255, 255, 0.2);
+        }
+
+        .game-title {
+            text-align: center;
+            font-size: 2.5em;
+            font-weight: bold;
+            background: linear-gradient(90deg, #00f5ff, #a855f7, #00f5ff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmer 3s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .stats-container {
+            display: flex;
+            justify-content: center;
+            max-width: 800px;
+            margin: 0 auto;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .stat-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.3);
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #00f5ff;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        /* Main Container */
+        .main-container {
+            display: flex;
+            justify-content: center;
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* Game Container */
+        .game-container {
+            flex: 1;
+            max-width: 900px;
+        }
+
+        .question-card {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            border: 2px solid rgba(0, 255, 255, 0.2);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .question-number {
+            color: #a855f7;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .question-text {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            color: #00f5ff;
+            font-weight: 600;
+        }
+
+        .question-example {
+            font-size: 1em;
+            color: #ccc;
+            font-style: italic;
+            margin-bottom: 20px;
+        }
+
+        .timer-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .timer-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff006e, #ffbe0b);
+            transition: width 0.1s linear;
+        }
+
+        /* Answer Options */
+        .answers-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .answer-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            color: #fff;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            text-align: left;
+        }
+
+        .answer-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(0, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .answer-btn:hover {
+            background: rgba(0, 255, 255, 0.15);
+            border-color: #00f5ff;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.3);
+        }
+
+        .answer-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .answer-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .answer-btn.correct {
+            background: rgba(34, 197, 94, 0.3);
+            border-color: #22c55e;
+            animation: correct-flash 0.5s ease;
+        }
+
+        .answer-btn.wrong {
+            background: rgba(239, 68, 68, 0.3);
+            border-color: #ef4444;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes correct-flash {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; transform: scale(1.05); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        /* Feedback */
+        .feedback-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 999;
+        }
+
+        .feedback-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            padding: 40px;
+            border-radius: 20px;
+            max-width: 500px;
+            text-align: center;
+            border: 2px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .feedback-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+
+        .feedback-title {
+            font-size: 2em;
+            margin-bottom: 15px;
+            color: #00f5ff;
+        }
+
+        .feedback-text {
+            font-size: 1.1em;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .continue-btn {
+            background: linear-gradient(90deg, #a855f7, #00f5ff);
+            border: none;
+            color: #fff;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .continue-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0, 255, 255, 0.5);
+        }
+
+        /* Start Screen */
+        .start-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1a2e 50%, #16213e 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1001;
+        }
+
+        .start-content {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .start-title {
+            font-size: 4em;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, #00f5ff, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .start-subtitle {
+            font-size: 1.5em;
+            color: #ccc;
+            margin-bottom: 40px;
+        }
+
+        .start-btn {
+            background: linear-gradient(90deg, #a855f7, #00f5ff);
+            border: none;
+            color: #fff;
+            padding: 20px 60px;
+            border-radius: 15px;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 40px rgba(0, 255, 255, 0.3);
+        }
+
+        .start-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 50px rgba(0, 255, 255, 0.5);
+        }
+
+        /* Particles Background */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: #00f5ff;
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: float 6s infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            50% { transform: translateY(-30px) translateX(20px); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .game-title {
+                font-size: 1.8em;
+            }
+            .question-text {
+                font-size: 1.3em;
+            }
+            .start-title {
+                font-size: 2.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Particles Background -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Start Screen -->
+    <div class="start-screen" id="startScreen">
+        <div class="start-content">
+            <h1 class="start-title">🎮 TEST</h1>
+            <p class="start-subtitle">Kiểm tra từ vựng</p>
+            <button class="start-btn" onclick="startGame()">BẮT ĐẦU</button>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header">
+        <h1 class="game-title">💰 TEST</h1>
+        <div class="stats-container">
+            <div class="stat-item">
+                <div class="stat-label">Câu hỏi hiện tại</div>
+                <div class="stat-value" id="currentLevel">1</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Tổng điểm</div>
+                <div class="stat-value" id="totalScore">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Lần chơi tốt nhất</div>
+                <div class="stat-value" id="bestScore">0</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Game Container -->
+        <main class="game-container">
+            <div class="question-card" id="questionCard">
+                <div class="question-number" id="questionNumber">Câu hỏi 1</div>
+                <div class="question-text" id="questionText">Loading...</div>
+                <div class="question-example" id="questionExample"></div>
+                <div class="timer-bar">
+                    <div class="timer-fill" id="timerFill" style="width: 100%"></div>
+                </div>
+                <div class="answers-grid" id="answersGrid"></div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Feedback Overlay -->
+    <div class="feedback-overlay" id="feedbackOverlay">
+        <div class="feedback-card">
+            <div class="feedback-icon" id="feedbackIcon">✅</div>
+            <div class="feedback-title" id="feedbackTitle">Chính xác!</div>
+            <div class="feedback-text" id="feedbackText"></div>
+            <button class="continue-btn" onclick="handleFeedbackAction()">Tiếp tục</button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== GAME DATA ====================
+        const vocabulary = [
+  { word: "made", meaning: "làm, hoàn thành, thực hiện", example: "She made a cake for her friend." },
+  { word: "magnet", meaning: "nam châm", example: "A magnet can attract iron." },
+  { word: "main", meaning: "chính, chủ yếu", example: "The main reason is lack of time." },
+  { word: "major", meaning: "lớn, chủ yếu, quan trọng", example: "This is a major problem for the company." },
+  { word: "many", meaning: "nhiều", example: "Many people like this movie." },
+  { word: "mark", meaning: "dấu, đánh dấu", example: "Please mark the correct answer." },
+  { word: "mass", meaning: "khối lượng, đại chúng", example: "The product is made for the mass market." },
+  { word: "match", meaning: "trận đấu, phù hợp", example: "This shirt matches your shoes." },
+  { word: "material", meaning: "vật liệu, vật chất", example: "This bag is made of strong material." },
+  { word: "matter", meaning: "vấn đề, có ý nghĩa", example: "Your opinion really matters." },
+  { word: "may", meaning: "tháng 5", example: "My birthday is in May." },
+  { word: "mean", meaning: "có nghĩa là", example: "What does this word mean?" },
+  { word: "meant", meaning: "có ý định, có nghĩa", example: "I meant to call you yesterday." },
+  { word: "measure", meaning: "đo lường", example: "We need to measure the room." },
+  { word: "meat", meaning: "thịt", example: "I dont eat meat." },
+  { word: "meet", meaning: "gặp gỡ", example: "Let meet after work." },
+  { word: "melody", meaning: "giai điệu", example: "The melody is very relaxing." },
+  { word: "metal", meaning: "kim loại", example: "Gold is a precious metal." },
+  { word: "method", meaning: "phương pháp", example: "This method is very effective." },
+  { word: "middle", meaning: "ở giữa", example: "He sat in the middle of the room." },
+  { word: "might", meaning: "có thể", example: "It might rain later." },
+  { word: "mile", meaning: "dặm", example: "The town is five miles away." },
+  { word: "million", meaning: "triệu", example: "The video has one million views." },
+  { word: "mind", meaning: "tâm trí, quan tâm", example: "Do you mind if I open the window?" },
+  { word: "mine", meaning: "của tôi", example: "This phone is mine." },
+  { word: "molecule", meaning: "phân tử", example: "Water molecules are very small." },
+  { word: "moment", meaning: "khoảnh khắc", example: "This is an important moment." },
+  { word: "moon", meaning: "mặt trăng", example: "The moon is very bright tonight." },
+  { word: "most", meaning: "nhiều nhất", example: "Most people agree with you." },
+  { word: "motion", meaning: "sự chuyển động", example: "The machine is in motion." },
+  { word: "mount", meaning: "leo lên, núi", example: "They mounted the hill together." },
+  { word: "mountain", meaning: "núi", example: "We climbed a high mountain." },
+  { word: "mouth", meaning: "miệng", example: "Open your mouth, please." },
+  { word: "move", meaning: "di chuyển", example: "They plan to move to another city." },
+  { word: "multiply", meaning: "nhân lên", example: "The number will multiply quickly." },
+  { word: "must", meaning: "phải", example: "You must wear a helmet." },
+
+
+  { word: "nation", meaning: "dân tộc, quốc gia", example: "Vietnam is a beautiful nation." },
+  { word: "natural", meaning: "(thuộc) tự nhiên, thiên nhiên", example: "She prefers natural foods." },
+  { word: "nature", meaning: "tự nhiên, thiên nhiên", example: "We went hiking to enjoy nature." },
+  { word: "near", meaning: "gần, cận; ở gần", example: "The school is near my house." },
+  { word: "necessary", meaning: "cần, cần thiết, thiết yếu", example: "It is necessary to drink water daily." },
+  { word: "neck", meaning: "cổ", example: "He has a tattoo on his neck." },
+  { word: "need", meaning: "cần, đòi hỏi; sự cần", example: "I need a cup of coffee." },
+  { word: "neighbor", meaning: "hàng xóm", example: "My neighbor helped me carry my groceries." },
+  { word: "next", meaning: "sát, gần, bên cạnh; lần sau, tiếp nữa", example: "Who is next in line?" },
+  
+  { word: "noise", meaning: "tiếng ồn, sự huyên náo", example: "The noise outside kept me awake." },
+  { word: "noon", meaning: "trưa, buổi trưa", example: "Let's meet at noon." },
+  { word: "nor", meaning: "cũng không", example: "He likes neither coffee nor tea." },
+  { word: "north", meaning: "phía bắc, phương bắc", example: "We drove north for two hours." },
+  { word: "nose", meaning: "mũi", example: "He has a small nose." },
+  { word: "note", meaning: "lời ghi, lời ghi chép; ghi chú, ghi chép", example: "Please take note of the instructions." },
+  { word: "nothing", meaning: "không gì, không cái gì", example: "There's nothing in the box." },
+  { word: "notice", meaning: "thông báo, yết thị; chú ý, để ý, nhận biết", example: "I noticed a mistake in your report." },
+  { word: "noun", meaning: "danh từ", example: "‘Dog’ is a noun." },
+  { word: "now", meaning: "bây giờ, hiện giờ, hiện nay", example: "I am busy right now." },
+  { word: "numeral", meaning: "số (thuộc ngôn ngữ học)", example: "‘Five’ is a numeral." },
+
+
+
+  { word: "paint", meaning: "sơn, vôi màu; sơn, quét sơn", example: "She painted her room blue." },
+  { word: "pair", meaning: "đôi, cặp", example: "I bought a new pair of shoes." },
+  { word: "paper", meaning: "giấy", example: "Please hand in your paper by Friday." },
+  { word: "paragraph", meaning: "đoạn văn", example: "Write a paragraph about your favorite hobby." },
+  { word: "parent", meaning: "cha, mẹ", example: "My parents are very supportive." },
+  { word: "part", meaning: "phần, bộ phận", example: "This is the most important part of the plan." },
+  { word: "particular", meaning: "riêng biệt, cá biệt", example: "She is very particular about her food." },
+  { word: "party", meaning: "tiệc, buổi liên hoan; đảng", example: "We are invited to a birthday party." },
+  { word: "pass", meaning: "qua, vượt qua, ngang qua", example: "He passed the exam easily." },
+  { word: "past", meaning: "quá khứ, dĩ vãng; quá, qua", example: "We talked about past events." },
+  { word: "path", meaning: "đường mòn; hướng đi", example: "Follow the path through the forest." },
+  { word: "pattern", meaning: "mẫu, khuôn mẫu", example: "The wallpaper has a floral pattern." },
+  { word: "pay", meaning: "trả, thanh toán, nộp; tiền lương", example: "I need to pay my electricity bill." },
+
+  { word: "period", meaning: "kỳ, thời kỳ, thời gian; thời đại", example: "The Jurassic period lasted millions of years." },
+  { word: "person", meaning: "con người, người", example: "She is a kind person." },
+  { word: "phrase", meaning: "câu; thành ngữ, cụm từ", example: "The phrase 'break a leg' means good luck." },
+  { word: "pick", meaning: "cuốc (đất); đào, khoét (lỗ)", example: "He picked flowers from the garden." },
+  { word: "picture", meaning: "bức vẽ, bức họa", example: "I took a picture of the sunset." },
+  { word: "piece", meaning: "mảnh, mẩu; đồng tiền", example: "Can I have a piece of cake?" },
+  { word: "pitch", meaning: "sân (chơi các môn thể thao); đầu hắc ín", example: "The football match will be played on that pitch." },
+  { word: "place", meaning: "nơi, địa điểm; quảng trường", example: "This is my favorite place to relax." },
+  { word: "plain", meaning: "ngay thẳng, đơn giản, chất phác", example: "She wore a plain dress to the party." },
+  { word: "plan", meaning: "bản đồ, kế hoạch; vẽ bản đồ, lập kế hoạch, dự kiến", example: "We need to plan our trip carefully." },
+  { word: "plane", meaning: "mặt phẳng, mặt bằng", example: "Draw a straight line on the plane." },
+  { word: "planet", meaning: "hành tinh", example: "Earth is the third planet from the sun." },
+  { word: "plant", meaning: "thực vật, sự mọc lên; trồng, gieo", example: "She planted tomatoes in the garden." },
+
+  { word: "plural", meaning: "ở số nhiều, (thuộc) số nhiều", example: "‘Cats’ is the plural form of ‘cat’." },
+  { word: "poem", meaning: "bài thơ", example: "I wrote a poem for my friend." },
+  { word: "point", meaning: "điểm, mũi nhọn; vót, làm nhọn, chấm (câu..)", example: "He made an important point in the meeting." },
+  { word: "poor", meaning: "nghèo", example: "Many poor families need assistance." },
+  { word: "popular", meaning: "có tính đại chúng; được nhiều người ưa chuộng", example: "Soccer is a popular sport worldwide." },
+  { word: "populate", meaning: "ở, cư trú (một vùng)", example: "The islands are populated by various birds." },
+  { word: "port", meaning: "cảng", example: "The ship arrived at the port." },
+  { word: "pose", meaning: "đưa ra, đề ra, đặt; sự đặt, đề ra", example: "The teacher posed a question to the class." },
+  { word: "position", meaning: "vị trí, chỗ", example: "Find a comfortable position to sit." },
+  { word: "possible", meaning: "có thể, có thể thực hiện", example: "Is it possible to finish today?" },
+  { word: "post", meaning: "thư, bưu kiện; gửi thư", example: "I need to post this letter." },
+  { word: "pound", meaning: "pao – đơn vị đo lường", example: "The bag weighs five pounds." },
+  { word: "power", meaning: "khả năng, sức mạnh, quyền lực", example: "Knowledge is power." },
+  { word: "practice", meaning: "thực hành, thực tiễn", example: "Daily practice improves your skills." },
+  { word: "prepare", meaning: "sửa soạn, chuẩn bị", example: "We need to prepare for the exam." },
+  { word: "present", meaning: "có mặt, hiện diện; bày tỏ, giới thiệu, trình bày", example: "All students are present today." },
+  { word: "press", meaning: "sự ép, sự nén, sự ấn; ép, nén, bóp, ấn", example: "Press the button to start the machine." },
+  { word: "pretty", meaning: "khá, vừa phải; xinh, xinh xắn; đẹp", example: "She has a pretty smile." },
+  { word: "print", meaning: "in, xuất bản; sự in ra", example: "I need to print my report." },
+  { word: "probable", meaning: "có thể, có khả năng", example: "It is probable that it will rain tomorrow." },
+  { word: "process", meaning: "quá trình, sự tiến triển; chế biến, gia công, xử lý", example: "The manufacturing process takes three hours." },
+  { word: "produce", meaning: "sản xuất, chế tạo", example: "This factory produces shoes." },
+  { word: "product", meaning: "sản phẩm", example: "This product is very popular." },
+  { word: "proper", meaning: "đúng, thích đáng, thích hợp", example: "Wear proper clothing for the event." },
+  { word: "property", meaning: "tài sản, của cải; đất đai, nhà cửa", example: "He owns a lot of property in the city." },
+  { word: "protect", meaning: "bảo vệ, che chở", example: "We must protect the environment." },
+  { word: "prove", meaning: "chứng tỏ, chứng minh", example: "She proved her point with evidence." },
+  { word: "provide", meaning: "chuẩn bị đầy đủ, cung cấp, chu cấp", example: "The school provides lunch for students." },
+  { word: "pull", meaning: "lôi, kéo, giật; sự lôi kéo, sự giật", example: "Pull the door to open it." },
+  { word: "push", meaning: "xô đẩy; sự xô đẩy", example: "Push the cart gently." },
+  { word: "put", meaning: "đặt, để, cho vào", example: "Put your bag on the table." },
+
+
+
+
+
+  
+
+
+
+        ];
+
+        // ==================== GAME STATE ====================
+        let gameState = {
+            currentLevel: 1,
+            totalScore: 0,
+            bestScore: 0,
+            currentQuestion: null,
+            usedQuestions: [],
+            timer: null,
+            timeLeft: 30,
+            isWrong: false
+        };
+
+        // Load saved game state
+        function loadGameState() {
+            const saved = localStorage.getItem('englishMillionaireSave');
+            if (saved) {
+                const data = JSON.parse(saved);
+                gameState.bestScore = data.bestScore || 0;
+            }
+        }
+
+        // Save game state
+        function saveGameState() {
+            const toSave = {
+                bestScore: gameState.bestScore
+            };
+            localStorage.setItem('englishMillionaireSave', JSON.stringify(toSave));
+        }
+
+        // ==================== INITIALIZE ====================
+        function init() {
+            createParticles();
+            loadGameState();
+            updateUI();
+        }
+
+        // Create floating particles
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.top = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particle.style.animationDuration = (Math.random() * 4 + 4) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // Hàm xáo trộn mảng
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        // ==================== GAME FLOW ====================
+        function startGame() {
+            document.getElementById('startScreen').style.display = 'none';
+            resetGame();
+            loadQuestion();
+        }
+
+        function resetGame() {
+            gameState.currentLevel = 1;
+            gameState.totalScore = 0;
+            gameState.usedQuestions = [];
+            gameState.isWrong = false;
+            updateUI();
+        }
+
+        function loadQuestion() {
+            // Lấy các từ chưa dùng
+            const availableWords = vocabulary.filter(v => !gameState.usedQuestions.includes(v.word));
+            
+            // Nếu đã hết từ, reset lại
+            if (availableWords.length === 0) {
+                gameState.usedQuestions = [];
+                availableWords.push(...vocabulary);
+            }
+
+            // Random một từ bất kỳ
+            const question = availableWords[Math.floor(Math.random() * availableWords.length)];
+            gameState.currentQuestion = question;
+            gameState.usedQuestions.push(question.word);
+
+            // Tạo 3 đáp án sai ngẫu nhiên
+            const wrongAnswers = shuffleArray(vocabulary)
+                .filter(v => v.word !== question.word)
+                .slice(0, 3)
+                .map(v => v.meaning);
+
+            const answers = shuffleArray([...wrongAnswers, question.meaning]);
+
+            document.getElementById('questionNumber').textContent = `Câu hỏi ${gameState.currentLevel}`;
+            document.getElementById('questionText').textContent = question.word;
+            document.getElementById('questionExample').textContent = question.example ? `"${question.example}"` : '';
+
+            const grid = document.getElementById('answersGrid');
+            grid.innerHTML = '';
+            answers.forEach(answer => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = answer;
+                btn.onclick = () => checkAnswer(answer);
+                grid.appendChild(btn);
+            });
+
+            startTimer();
+        }
+
+        function startTimer() {
+            gameState.timeLeft = 30;
+            const timerFill = document.getElementById('timerFill');
+            
+            clearInterval(gameState.timer);
+            gameState.timer = setInterval(() => {
+                gameState.timeLeft -= 0.1;
+                const percentage = (gameState.timeLeft / 30) * 100;
+                timerFill.style.width = percentage + '%';
+
+                if (gameState.timeLeft <= 0) {
+                    clearInterval(gameState.timer);
+                    checkAnswer(null); // Hết giờ
+                }
+            }, 100);
+        }
+
+        function checkAnswer(answer) {
+            clearInterval(gameState.timer);
+            
+            const buttons = document.querySelectorAll('.answer-btn');
+            buttons.forEach(btn => btn.onclick = null);
+
+            const correct = answer === gameState.currentQuestion.meaning;
+
+            if (correct) {
+                // Highlight correct button
+                buttons.forEach(btn => {
+                    if (btn.textContent === answer) {
+                        btn.classList.add('correct');
+                    }
+                });
+
+                // Add score (100 điểm mỗi câu đúng)
+                const reward = 100;
+                gameState.totalScore += reward;
+
+                setTimeout(() => {
+                    showFeedback(
+                        '✅',
+                        'Chính xác!',
+                        `+${reward} điểm\n"${gameState.currentQuestion.word}" nghĩa là "${gameState.currentQuestion.meaning}"`
+                    );
+                }, 500);
+
+            } else {
+                // Highlight correct and wrong answers
+                buttons.forEach(btn => {
+                    if (btn.textContent === gameState.currentQuestion.meaning) {
+                        btn.classList.add('correct');
+                    } else if (btn.textContent === answer || answer === null) {
+                        btn.classList.add('wrong');
+                    }
+                });
+
+                gameState.isWrong = true;
+
+                setTimeout(() => {
+                    showFeedback(
+                        '❌',
+                        'Trả lời sai!',
+                        `Đáp án đúng: "${gameState.currentQuestion.meaning}"\n\nTổng điểm của bạn: ${gameState.totalScore} điểm\n\n"${gameState.currentQuestion.word}" - ${gameState.currentQuestion.meaning}${gameState.currentQuestion.example ? '\nVí dụ: ' + gameState.currentQuestion.example : ''}`
+                    );
+                }, 500);
+            }
+
+            // Update best score
+            if (gameState.totalScore > gameState.bestScore) {
+                gameState.bestScore = gameState.totalScore;
+                saveGameState();
+            }
+
+            updateUI();
+        }
+
+        function showFeedback(icon, title, text) {
+            document.getElementById('feedbackIcon').textContent = icon;
+            document.getElementById('feedbackTitle').textContent = title;
+            document.getElementById('feedbackText').textContent = text;
+            document.getElementById('feedbackOverlay').style.display = 'flex';
+        }
+
+        function handleFeedbackAction() {
+            document.getElementById('feedbackOverlay').style.display = 'none';
+            
+            if (gameState.isWrong) {
+                // Game over – quay lại màn hình bắt đầu
+                document.getElementById('startScreen').style.display = 'flex';
+                resetGame();
+            } else {
+                // Sang câu tiếp theo
+                gameState.currentLevel++;
+                loadQuestion();
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('currentLevel').textContent = gameState.currentLevel;
+            document.getElementById('totalScore').textContent = gameState.totalScore.toLocaleString();
+            document.getElementById('bestScore').textContent = gameState.bestScore.toLocaleString();
+        }
+
+        // ==================== START GAME ====================
+        init();
+    </script>
+</body>
+</html>
